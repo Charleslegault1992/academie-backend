@@ -1,0 +1,177 @@
+@baseUrl = http://localhost:3000
+@tokenEtudiant = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiZW1haWwiOiJldHVkaWFudFRlc3RAdGVzdC5jb20iLCJyb2xlIjoiRk9STUFURVVSIiwiaWF0IjoxNzgzMjc0NDQ4LCJleHAiOjE3ODMyODE2NDh9.Vo4UjUG9J3nji9wJEMLucseCdMCdt_ssjKVZMoXEoY4
+@tokenFormateur = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywiZW1haWwiOiJmb3JtYXRldXJUZXN0QHRlc3QuY29tIiwicm9sZSI6IkZPUk1BVEVVUiIsImlhdCI6MTc4MzI3NDg3NCwiZXhwIjoxNzgzMjgyMDc0fQ.OgUEui3ZOPdo_x1Zh3a1E83ra-AN7ePpS7mdxJpY1pM
+@tokenAdmin = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwiZW1haWwiOiJhZG1pblRlc3RAdGVzdC5jb20iLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3ODMyNzQzNjEsImV4cCI6MTc4MzI4MTU2MX0.rozjnktzvX2HRe6WW_6nc9B5kCYr4YQLaVgmQJmcDZw
+
+###s'enregistre etudiant
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "etudiantTest@test.com",
+  "motDePasse": "motDePasseTest",
+  "nom": "nomEtudiantTest"
+}
+
+### s'enregistre formateur
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "formateurTest@test.com",
+  "motDePasse": "motDePasseTest",
+  "nom": "nomFormateurTest"
+}
+
+### s'enregistre admin
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "adminTest@test.com",
+  "motDePasse": "motDePasseTest",
+  "nom": "nomAdminTest"
+}
+
+#Il faut changer le role de adminTest a ADMIN dans prisma studio ( npx prisma studio )
+
+### login admin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "adminTest@test.com",
+  "motDePasse": "motDePasseTest"
+}
+
+#Il faut copier et coller le token de l'admin
+
+
+### voir tous les utilisateurs
+GET {{baseUrl}}/utilisateurs
+Authorization: Bearer {{tokenAdmin}}
+
+### modifier role formateur
+PUT {{baseUrl}}/utilisateurs/2/role
+Content-Type: application/json
+Authorization: Bearer {{tokenAdmin}}
+
+{
+  "role": "FORMATEUR"
+}
+
+### login formateur
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "formateurTest@test.com",
+  "motDePasse": "motDePasseTest"
+}
+
+#Il faut copier et coller le token du formateur
+
+### login etudiant
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "etudiantTest@test.com",
+  "motDePasse": "motDePasseTest"
+}
+
+#Il faut copier et coller le token de l'etudiant
+
+### voir tous les cours
+GET {{baseUrl}}/cours
+
+### creer un cours
+POST {{baseUrl}}/cours
+Content-Type: application/json
+Authorization: Bearer {{tokenFormateur}}
+
+{
+  "titre": "titreTest",
+  "description": "descriptionTest",
+  "niveau": "DEBUTANT"
+}
+
+### voir un cours
+GET {{baseUrl}}/cours/1
+
+### modifier un cours
+PUT {{baseUrl}}/cours/1
+Content-Type: application/json
+Authorization: Bearer {{tokenFormateur}}
+
+{
+  "titre": "titreTestModifie",
+  "description": "descriptionTestModifie",
+  "niveau": "INTERMEDIAIRE"
+}
+
+### creer une lecon
+POST {{baseUrl}}/cours/1/lecons
+Content-Type: application/json
+Authorization: Bearer {{tokenFormateur}}
+
+{
+  "titre": "titreLeconTest",
+  "contenu": "contenuLeconTest",
+  "ordre": 1
+}
+
+### voir les lecons du cours
+GET {{baseUrl}}/cours/1/lecons
+
+### etudiant s'inscrit au cours
+POST {{baseUrl}}/inscriptions
+Content-Type: application/json
+Authorization: Bearer {{tokenEtudiant}}
+
+{
+  "coursId": 1
+}
+
+### voir mes inscriptions
+GET {{baseUrl}}/inscriptions
+Authorization: Bearer {{tokenEtudiant}}
+
+### modifier progression
+PUT {{baseUrl}}/inscriptions/1/progression
+Content-Type: application/json
+Authorization: Bearer {{tokenEtudiant}}
+
+{
+  "progression": 50
+}
+
+### generer un quiz
+POST {{baseUrl}}/quiz/generer
+Content-Type: application/json
+Authorization: Bearer {{tokenEtudiant}}
+
+{
+  "coursId": 1
+}
+
+### voir mes quiz
+GET {{baseUrl}}/quiz
+Authorization: Bearer {{tokenEtudiant}}
+
+### enregistrer score quiz
+PUT {{baseUrl}}/quiz/1/score
+Content-Type: application/json
+Authorization: Bearer {{tokenEtudiant}}
+
+{
+  "score": 4
+}
+
+### supprimer une lecon
+DELETE {{baseUrl}}/cours/1/lecons/1
+Authorization: Bearer {{tokenFormateur}}
+
+### supprimer un cours
+DELETE {{baseUrl}}/cours/1
+Authorization: Bearer {{tokenFormateur}}

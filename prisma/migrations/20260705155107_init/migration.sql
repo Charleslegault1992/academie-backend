@@ -1,0 +1,107 @@
+-- CreateEnum
+CREATE TYPE "Role" AS ENUM ('ETUDIANT', 'FORMATEUR', 'ADMIN');
+
+-- CreateEnum
+CREATE TYPE "NiveauCours" AS ENUM ('DEBUTANT', 'INTERMEDIAIRE', 'AVANCE');
+
+-- CreateEnum
+CREATE TYPE "StatutInscription" AS ENUM ('ACTIVE', 'TERMINEE', 'ABANDONNEE');
+
+-- CreateTable
+CREATE TABLE "Utilisateur" (
+    "id" SERIAL NOT NULL,
+    "email" TEXT NOT NULL,
+    "motDePasseHash" TEXT NOT NULL,
+    "nom" TEXT NOT NULL,
+    "role" "Role" NOT NULL DEFAULT 'ETUDIANT',
+    "dateCreation" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "Utilisateur_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Cours" (
+    "id" SERIAL NOT NULL,
+    "titre" TEXT NOT NULL,
+    "description" TEXT NOT NULL,
+    "niveau" "NiveauCours" NOT NULL,
+    "dateCreation" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "formateurId" INTEGER NOT NULL,
+
+    CONSTRAINT "Cours_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Lecon" (
+    "id" SERIAL NOT NULL,
+    "titre" TEXT NOT NULL,
+    "contenu" TEXT NOT NULL,
+    "ordre" INTEGER NOT NULL,
+    "coursId" INTEGER NOT NULL,
+
+    CONSTRAINT "Lecon_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Inscription" (
+    "id" SERIAL NOT NULL,
+    "statut" "StatutInscription" NOT NULL DEFAULT 'ACTIVE',
+    "progression" INTEGER NOT NULL DEFAULT 0,
+    "dateInscription" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "etudiantId" INTEGER NOT NULL,
+    "coursId" INTEGER NOT NULL,
+
+    CONSTRAINT "Inscription_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Quiz" (
+    "id" SERIAL NOT NULL,
+    "score" INTEGER,
+    "dateCreation" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "coursId" INTEGER NOT NULL,
+    "etudiantId" INTEGER NOT NULL,
+
+    CONSTRAINT "Quiz_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Question" (
+    "id" SERIAL NOT NULL,
+    "enonce" TEXT NOT NULL,
+    "bonneReponse" TEXT NOT NULL,
+    "mauvaisesReponses" TEXT[],
+    "quizId" INTEGER NOT NULL,
+
+    CONSTRAINT "Question_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Utilisateur_email_key" ON "Utilisateur"("email");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Lecon_coursId_ordre_key" ON "Lecon"("coursId", "ordre");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Inscription_etudiantId_coursId_key" ON "Inscription"("etudiantId", "coursId");
+
+-- AddForeignKey
+ALTER TABLE "Cours" ADD CONSTRAINT "Cours_formateurId_fkey" FOREIGN KEY ("formateurId") REFERENCES "Utilisateur"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Lecon" ADD CONSTRAINT "Lecon_coursId_fkey" FOREIGN KEY ("coursId") REFERENCES "Cours"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Inscription" ADD CONSTRAINT "Inscription_etudiantId_fkey" FOREIGN KEY ("etudiantId") REFERENCES "Utilisateur"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Inscription" ADD CONSTRAINT "Inscription_coursId_fkey" FOREIGN KEY ("coursId") REFERENCES "Cours"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Quiz" ADD CONSTRAINT "Quiz_coursId_fkey" FOREIGN KEY ("coursId") REFERENCES "Cours"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Quiz" ADD CONSTRAINT "Quiz_etudiantId_fkey" FOREIGN KEY ("etudiantId") REFERENCES "Utilisateur"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Question" ADD CONSTRAINT "Question_quizId_fkey" FOREIGN KEY ("quizId") REFERENCES "Quiz"("id") ON DELETE CASCADE ON UPDATE CASCADE;
